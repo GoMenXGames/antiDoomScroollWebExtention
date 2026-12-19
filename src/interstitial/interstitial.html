@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Пауза — AntiDoomscroll</title>
+  <link rel="stylesheet" href="interstitial.css">
+</head>
+<body>
+  <main class="card">
+    <div class="breath-wrap" aria-hidden="true">
+      <div class="breath-circle"></div>
+      <span class="breath-text">дышите</span>
+    </div>
+
+    <h1 id="title">Пауза</h1>
+    <p id="message" class="message"></p>
+    <p id="countdown" class="countdown"></p>
+
+    <div class="actions">
+      <button id="btn-home" class="btn btn-primary">← На главную</button>
+      <button id="btn-continue" class="btn" disabled>Продолжить всё равно</button>
+    </div>
+
+    <p class="hint">AntiDoomscroll · защита от думскроллинга</p>
+  </main>
+
+  <script src="interstitial.js"></script>
+</body>
+</html>
