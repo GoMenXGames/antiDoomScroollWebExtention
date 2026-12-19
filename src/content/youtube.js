@@ -96,14 +96,18 @@
       AntiDoom.hideFeedPlaceholder();
     }
 
-    // 3) Рекомендации в видео: сайдбар + плашки «следующее видео» (end screen).
+    // 3) Рекомендации в видео: сайдбар + плашки «следующее видео» (end screen),
+    //    включая сетку рекомендаций в полноэкранном режиме.
     const secondary = document.querySelector('#secondary');
     if (secondary) {
       secondary.style.display =
         blockRecommendations && isWatchPage() ? 'none' : '';
     }
     document
-      .querySelectorAll('ytd-endscreen-element-renderer, .ytp-endscreen-content')
+      .querySelectorAll(
+        'ytd-endscreen-element-renderer, .ytp-endscreen-content, ' +
+          '.ytp-fullscreen-grid-stills-container, .ytp-fullscreen-grid'
+      )
       .forEach((el) => {
         el.style.display = blockRecommendations && isWatchPage() ? 'none' : '';
       });
