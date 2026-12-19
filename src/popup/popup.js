@@ -1,4 +1,4 @@
-// AntiDoomscroll — popup: статистика + настройки.
+// AntiDoomscroll — popup: статистика, пауза защиты, настройки.
 
 const CHECKBOX_KEYS = [
   'blockShorts',
@@ -35,6 +35,26 @@ function renderSliderValue(key, value) {
   else if (key === 'breakEveryMin') el.textContent = value > 0 ? value + ' мин' : 'выкл';
 }
 
+function renderSnooze(settings) {
+  const status = document.getElementById('snooze-status');
+  const buttons = document.getElementById('snooze-buttons');
+  const cancel = document.getElementById('snooze-cancel');
+  const until = settings.snoozeUntil || 0;
+  if (until > Date.now()) {
+    const time = new Date(until).toLocaleTimeString('ru-RU', {
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+    status.textContent = 'Защита выключена до ' + time;
+    buttons.style.display = 'none';
+    cancel.hidden = false;
+  } else {
+    status.textContent = 'Защита активна';
+    buttons.style.display = '';
+    cancel.hidden = true;
+  }
+}
+
 function bindSettings(settings) {
   CHECKBOX_KEYS.forEach((key) => {
     const input = document.getElementById('set-' + key);
@@ -49,6 +69,8 @@ function bindSettings(settings) {
     input.addEventListener('input', () => renderSliderValue(key, Number(input.value)));
     input.addEventListener('change', () => save({ [key]: Number(input.value) }));
   });
+
+  renderSnooze(settings);
 }
 
 async function save(patch) {
@@ -59,11 +81,26 @@ async function save(patch) {
   }
 }
 
+async function snooze(minutes) {
+  try {
+    const res = await chrome.runtime.sendMessage({ type: 'snooze', minutes });
+    renderSnooze(res.settings);
+  } catch (e) {}
+}
+
+function bindSnooze() {
+  document.querySelectorAll('[data-snooze]').forEach((btn) => {
+    btn.addEventListener('click', () => snooze(Number(btn.dataset.snooze)));
+  });
+  document.getElementById('snooze-cancel').addEventListener('click', () => snooze(0));
+}
+
 async function load() {
   try {
     const res = await chrome.runtime.sendMessage({ type: 'getStats' });
     renderStats(res.stats);
     bindSettings(res.settings);
+    bindSnooze();
   } catch (e) {
     document.querySelector('.footer').textContent = 'Не удалось загрузить настройки.';
   }

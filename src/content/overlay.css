@@ -131,3 +131,36 @@
   line-height: 1.6;
   color: #b9c3d8;
 }
+
+/* Кнопки временной паузы защиты на плейсхолдере */
+.antidoom-feed-placeholder .antidoom-snooze {
+  margin-top: 26px;
+}
+
+.antidoom-feed-placeholder .antidoom-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.antidoom-feed-placeholder .antidoom-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e8edf7;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 11px 20px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.antidoom-feed-placeholder .antidoom-btn:hover {
+  background: rgba(13, 148, 136, 0.4);
+}
+
+.antidoom-feed-placeholder .antidoom-btn:active {
+  transform: scale(0.97);
+}

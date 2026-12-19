@@ -28,11 +28,23 @@
     </div>
   </section>
 
+  <section class="snooze" aria-label="Пауза защиты">
+    <h2>Пауза защиты</h2>
+    <p class="snooze-status" id="snooze-status">Защита активна</p>
+    <div class="snooze-buttons" id="snooze-buttons">
+      <button class="snooze-btn" data-snooze="5">5 мин</button>
+      <button class="snooze-btn" data-snooze="10">10 мин</button>
+      <button class="snooze-btn" data-snooze="30">30 мин</button>
+      <button class="snooze-btn" data-snooze="60">1 час</button>
+    </div>
+    <button class="snooze-cancel" id="snooze-cancel" hidden>Включить защиту сейчас</button>
+  </section>
+
   <section class="settings">
     <label class="row">
       <span class="row-text">
         <span class="row-title">YouTube Shorts</span>
-        <span class="row-desc">Скрывает Shorts в ленте и перехватывает открытие</span>
+        <span class="row-desc">Первый ролик можно, при листании — пауза и предупреждение</span>
       </span>
       <input type="checkbox" id="set-blockShorts">
     </label>
@@ -40,7 +52,7 @@
     <label class="row">
       <span class="row-text">
         <span class="row-title">VK Клипы</span>
-        <span class="row-desc">Блокирует раздел Клипов и скрывает ссылки</span>
+        <span class="row-desc">Первый клип можно, при листании — пауза и предупреждение</span>
       </span>
       <input type="checkbox" id="set-blockClips">
     </label>
@@ -48,7 +60,7 @@
     <label class="row">
       <span class="row-text">
         <span class="row-title">Главная лента YouTube</span>
-        <span class="row-desc">Скрывает рекомендации на главной странице</span>
+        <span class="row-desc">На главной только поиск — без ленты рекомендаций</span>
       </span>
       <input type="checkbox" id="set-blockHomeFeed">
     </label>
@@ -56,14 +68,14 @@
     <label class="row">
       <span class="row-text">
         <span class="row-title">Рекомендации в видео</span>
-        <span class="row-desc">Скрывает сайдбар с рекомендациями при просмотре</span>
+        <span class="row-desc">Скрывает «следующее видео» и плашки рекомендаций</span>
       </span>
       <input type="checkbox" id="set-blockRecommendations">
     </label>
 
     <label class="row">
       <span class="row-text">
-        <span class="row-title">Пауза перед открытием</span>
+        <span class="row-title">Пауза перед листанием</span>
         <span class="row-desc">Страница-вдохновение вместо мгновенного редиректа</span>
       </span>
       <input type="checkbox" id="set-interstitial">
@@ -72,7 +84,7 @@
     <label class="row">
       <span class="row-text">
         <span class="row-title">Строгий режим</span>
-        <span class="row-desc">Без кнопки «Продолжить всё равно»</span>
+        <span class="row-desc">Без кнопки «Продолжить на 5 минут»</span>
       </span>
       <input type="checkbox" id="set-strictMode">
     </label>

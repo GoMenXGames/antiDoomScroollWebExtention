@@ -1,20 +1,23 @@
 // AntiDoomscroll — фоновый скрипт (service worker, Manifest V3).
-// Отвечает за: настройки, статистику времени, дневной лимит, паузу-страницу.
+// Отвечает за: настройки, статистику времени, дневной лимит,
+// льготный период Shorts/Клипов (grace) и временную паузу защиты (snooze).
 
 const DEFAULT_SETTINGS = {
-  blockShorts: true,          // блокировать YouTube Shorts
-  blockClips: true,           // блокировать VK Клипы
-  blockHomeFeed: false,       // скрывать главную ленту YouTube
-  blockRecommendations: false,// скрывать рекомендации при просмотре видео
-  interstitial: true,         // пауза-страница вместо мгновенного редиректа
-  interstitialDelaySec: 10,   // задержка перед кнопкой «Продолжить всё равно»
-  strictMode: false,          // строгий режим: кнопки «Продолжить» нет вообще
-  dailyLimitMin: 0,           // дневной лимит в минутах (0 = без лимита)
-  breakEveryMin: 20           // напоминание о перерыве (0 = выкл)
+  blockShorts: true,           // предупреждение при листании Shorts
+  blockClips: true,            // предупреждения при листании VK Клипов
+  blockHomeFeed: true,         // на главной YouTube только поиск, без ленты
+  blockRecommendations: true,  // скрывать рекомендации и «следующее видео»
+  interstitial: true,          // пауза-страница вместо мгновенного редиректа
+  interstitialDelaySec: 10,    // задержка перед кнопкой «Продолжить»
+  strictMode: false,           // строгий режим: кнопки «Продолжить» нет вообще
+  dailyLimitMin: 0,            // дневной лимит в минутах (0 = без лимита)
+  breakEveryMin: 20,           // напоминание о перерыве (0 = выкл)
+  snoozeUntil: 0               // защита выключена до этого timestamp (0 = активна)
 };
 
 const SITE_YOUTUBE = 'youtube';
 const SITE_VK = 'vk';
+const GRACE_MIN = 5; // минут листания Shorts/Клипов после «Продолжить»
 
 function todayKey() {
   return new Date().toISOString().slice(0, 10);
@@ -53,7 +56,35 @@ async function isLimitReached() {
   return totalSec(stats) >= settings.dailyLimitMin * 60;
 }
 
-async function notifyLimitReached() {
+// Льготный период: до какого timestamp разрешено листать Shorts/Клипы.
+async function getGrace() {
+  const { graceUntil } = await chrome.storage.local.get('graceUntil');
+  return graceUntil || { youtube: 0, vk: 0 };
+}
+
+async function grantGrace(site) {
+  const graceUntil = await getGrace();
+  graceUntil[site] = Date.now() + GRACE_MIN * 60 * 1000;
+  await chrome.storage.local.set({ graceUntil });
+  return graceUntil;
+}
+
+function isSnoozed(settings) {
+  return !!(settings.snoozeUntil && settings.snoozeUntil > Date.now());
+}
+
+async function broadcastSettings(settings) {
+  const tabs = await chrome.tabs.query({});
+  for (const tab of tabs) {
+    if (tab.id) {
+      chrome.tabs
+        .sendMessage(tab.id, { type: 'settingsChanged', settings })
+        .catch(() => {});
+    }
+  }
+}
+
+function notifyLimitReached() {
   chrome.notifications.create(
     {
       type: 'basic',
@@ -81,7 +112,13 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
             const prev = totalSec(stats) - (msg.seconds || 5);
             if (prev < settings.dailyLimitMin * 60) notifyLimitReached();
           }
-          sendResponse({ ok: true, limitReached, stats, settings });
+          sendResponse({
+            ok: true,
+            limitReached,
+            stats,
+            settings,
+            snoozed: isSnoozed(settings)
+          });
           break;
         }
 
@@ -93,29 +130,52 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           sendResponse({ stats: await getStats(), settings: await getSettings() });
           break;
 
+        case 'getState': {
+          // Состояние для контент-скрипта: пауза защиты + льготный период.
+          const settings = await getSettings();
+          const graceUntil = await getGrace();
+          sendResponse({
+            settings,
+            snoozed: isSnoozed(settings),
+            graceActive: (graceUntil[msg.site] || 0) > Date.now()
+          });
+          break;
+        }
+
         case 'setSettings': {
           const settings = { ...(await getSettings()), ...msg.settings };
           await chrome.storage.local.set({ settings });
-          // Разослать новые настройки всем открытым вкладкам YouTube/VK.
-          const tabs = await chrome.tabs.query({});
-          for (const tab of tabs) {
-            if (tab.id) {
-              chrome.tabs
-                .sendMessage(tab.id, { type: 'settingsChanged', settings })
-                .catch(() => {});
-            }
-          }
+          await broadcastSettings(settings);
           sendResponse({ ok: true, settings });
           break;
         }
 
+        case 'snooze': {
+          // Временно выключить защиту на N минут (0 = включить обратно).
+          const settings = await getSettings();
+          settings.snoozeUntil =
+            msg.minutes > 0 ? Date.now() + msg.minutes * 60 * 1000 : 0;
+          await chrome.storage.local.set({ settings });
+          await broadcastSettings(settings);
+          sendResponse({ ok: true, settings });
+          break;
+        }
+
+        case 'grantGrace': {
+          // Пользователь нажал «Продолжить» — разрешаем листать 5 минут.
+          await grantGrace(msg.site);
+          sendResponse({ ok: true });
+          break;
+        }
+
         case 'openInterstitial': {
-          // Контент-скрипт поймал Shorts/Клипы — ведём вкладку на паузу-страницу.
+          // Контент-скрипт поймал листание Shorts/Клипов — ведём на паузу.
           const settings = await getSettings();
           const limitReached = await isLimitReached();
           const params = new URLSearchParams({
             target: msg.targetUrl || '',
             kind: msg.kind || 'shorts',
+            site: msg.site || SITE_YOUTUBE,
             delay: String(settings.interstitialDelaySec),
             strict: settings.strictMode ? '1' : '0',
             limit: limitReached ? '1' : '0',

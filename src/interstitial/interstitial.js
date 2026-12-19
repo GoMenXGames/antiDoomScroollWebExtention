@@ -1,6 +1,6 @@
 // AntiDoomscroll — пауза-страница.
-// Показывается вместо Shorts/Клипов: дыхательная анимация, задержка,
-// затем (если не строгий режим и лимит не исчерпан) кнопка «Продолжить».
+// Показывается при листании Shorts/Клипов: дыхательная анимация, задержка,
+// затем (если не строгий режим и лимит не исчерпан) кнопка «Продолжить на 5 минут».
 
 (() => {
   'use strict';
@@ -8,6 +8,7 @@
   const params = new URLSearchParams(location.search);
   const target = params.get('target') || '';
   const kind = params.get('kind') || 'shorts';
+  const site = params.get('site') || 'youtube';
   const delaySec = Math.max(0, Number(params.get('delay') || 0));
   const strict = params.get('strict') === '1';
   const limitReached = params.get('limit') === '1';
@@ -42,21 +43,25 @@
   if (strict) {
     titleEl.textContent = 'Строгий режим';
     messageEl.textContent =
-      name + ' заблокированы. Кнопка «Продолжить» отключена в настройках расширения. ' +
-      'Если это ошибка — измените настройки в значке расширения.';
+      'Листать ' + name + ' запрещено. Первый ролик вы уже посмотрели — ' +
+      'теперь закройте вкладку и займитесь чем-нибудь настоящим.';
     btnContinue.style.display = 'none';
     countdownEl.textContent = '';
     return;
   }
 
-  titleEl.textContent = 'Пауза перед ' + name;
+  titleEl.textContent = 'Лента коротких видео';
   messageEl.textContent =
-    'Вы собираетесь открыть ленту коротких видео — бесконечный поток, ' +
-    'который съедает время незаметно. Сделайте глубокий вдох и спросите себя: ' +
-    '«Мне это правда нужно прямо сейчас?»';
+    'Вы перешли к следующему ролику. Именно так работает бесконечная лента: ' +
+    'один ролик незаметно превращается в час. Продолжить листать ещё на 5 минут?';
 
+  btnContinue.textContent = 'Продолжить на 5 минут';
   if (target) {
-    btnContinue.addEventListener('click', () => {
+    btnContinue.addEventListener('click', async () => {
+      // Выдаём льготный период на 5 минут и переходим к ролику.
+      try {
+        await chrome.runtime.sendMessage({ type: 'grantGrace', site });
+      } catch (e) {}
       location.href = target;
     });
   } else {

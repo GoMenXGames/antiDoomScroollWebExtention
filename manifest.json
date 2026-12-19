@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "AntiDoomscroll — защита от думскроллинга",
   "short_name": "AntiDoomscroll",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Блокирует YouTube Shorts и VK Клипы, скрывает бесконечные ленты, ограничивает время в соцсетях и напоминает делать перерывы.",
   "permissions": ["storage", "tabs", "notifications"],
   "host_permissions": [

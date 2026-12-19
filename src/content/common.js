@@ -1,5 +1,6 @@
 // AntiDoomscroll — общий код контент-скриптов (YouTube + VK).
-// Пульс времени, напоминания о перерыве, оверлей лимита, пауза-редирект.
+// Пульс времени, напоминания о перерыве, оверлей лимита, пауза-редирект,
+// временная пауза защиты (snooze) и плейсхолдер главной ленты.
 
 (() => {
   'use strict';
@@ -7,6 +8,7 @@
   const HEARTBEAT_SEC = 5;
   let settings = null;
   let limitReached = false;
+  let snoozed = false;
   let sessionSec = 0; // непрерывное время на видимой вкладке
   const settingsListeners = [];
 
@@ -18,6 +20,23 @@
       // Контекст расширения инвалидирован (например, после перезагрузки) — молча выходим.
     }
     return settings;
+  }
+
+  function isSnoozed() {
+    return snoozed || (settings && settings.snoozeUntil > Date.now());
+  }
+
+  // Состояние от фона: пауза защиты + активен ли льготный период.
+  async function getState(site) {
+    try {
+      const res = await chrome.runtime.sendMessage({ type: 'getState', site });
+      if (res) {
+        if (res.settings) settings = res.settings;
+        snoozed = !!res.snoozed;
+        return res;
+      }
+    } catch (e) {}
+    return { snoozed: isSnoozed(), graceActive: false, settings };
   }
 
   function onSettingsChanged(cb) {
@@ -32,13 +51,13 @@
   });
 
   // Ведём пользователя на паузу-страницу (или сразу домой, если пауза выключена).
-  function redirectToInterstitial({ targetUrl, kind, homeUrl }) {
+  function redirectToInterstitial({ targetUrl, kind, homeUrl, site }) {
     if (!settings || !settings.interstitial) {
       location.replace(homeUrl);
       return;
     }
     chrome.runtime
-      .sendMessage({ type: 'openInterstitial', targetUrl, kind, homeUrl })
+      .sendMessage({ type: 'openInterstitial', targetUrl, kind, homeUrl, site })
       .catch(() => location.replace(homeUrl));
   }
 
@@ -56,7 +75,13 @@
         .then((res) => {
           if (!res) return;
           if (res.settings) settings = res.settings;
-          if (res.limitReached && !limitReached) {
+          const nowSnoozed = !!res.snoozed;
+          if (nowSnoozed !== snoozed) {
+            // Пауза защиты включилась/выключилась — переприменить правила.
+            snoozed = nowSnoozed;
+            settingsListeners.forEach((cb) => cb());
+          }
+          if (res.limitReached && !limitReached && !nowSnoozed) {
             limitReached = true;
             showLimitOverlay();
           }
@@ -64,6 +89,7 @@
         .catch(() => {});
 
       if (
+        !isSnoozed() &&
         settings &&
         settings.breakEveryMin > 0 &&
         sessionSec >= settings.breakEveryMin * 60
@@ -140,7 +166,7 @@
     root.querySelector('#antidoom-close-tab2').addEventListener('click', closeTab);
   }
 
-  // ---------- Плейсхолдер вместо ленты YouTube ----------
+  // ---------- Плейсхолдер главной ленты YouTube (только поиск) ----------
 
   function showFeedPlaceholder() {
     if (document.getElementById('antidoom-feed-placeholder')) return;
@@ -150,8 +176,22 @@
     el.innerHTML =
       '<div class="antidoom-emoji">🧘</div>' +
       '<h2>Лента скрыта</h2>' +
-      '<p>Главная страница YouTube отключена, чтобы вы не утонули в рекомендациях.<br>' +
-      'Ищите что-то конкретное через поиск — или закройте вкладку и займитесь делами.</p>';
+      '<p>На главной только поиск: ищите что-то конкретное — или просто отдохните.<br>' +
+      'Если хочется расслабиться, отключите защиту на время:</p>' +
+      '<div class="antidoom-snooze">' +
+      '<div class="antidoom-actions">' +
+      '<button class="antidoom-btn" data-snooze="5">5 мин</button>' +
+      '<button class="antidoom-btn" data-snooze="10">10 мин</button>' +
+      '<button class="antidoom-btn" data-snooze="30">30 мин</button>' +
+      '<button class="antidoom-btn" data-snooze="60">1 час</button>' +
+      '</div></div>';
+    el.querySelectorAll('[data-snooze]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        chrome.runtime
+          .sendMessage({ type: 'snooze', minutes: Number(btn.dataset.snooze) })
+          .catch(() => {});
+      });
+    });
     const container =
       document.querySelector('ytd-browse') ||
       document.querySelector('#page-manager') ||
@@ -166,6 +206,8 @@
 
   window.AntiDoom = {
     fetchSettings,
+    getState,
+    isSnoozed,
     onSettingsChanged,
     redirectToInterstitial,
     startHeartbeat,

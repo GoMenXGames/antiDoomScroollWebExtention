@@ -1,5 +1,7 @@
 // AntiDoomscroll — VK.
-// Блокирует раздел «Клипы» (vk.com/clips), скрывает ссылки на клипы в меню.
+// Первый Клип по прямой ссылке можно посмотреть; при листании к следующему —
+// пауза-страница (или 5 минут льготного периода после «Продолжить»).
+// В обычных видео скрываются рекомендации.
 
 (() => {
   'use strict';
@@ -8,35 +10,71 @@
   const SITE = 'vk';
   const HOME_URL = 'https://vk.com/';
 
+  let hasWatchedClips = false; // уже смотрели первый клип в этой сессии
+  let lastClipsUrl = null;
+  let redirecting = false;
+
   function isClipsPage() {
     return /^\/clips(\/|$)/.test(location.pathname);
   }
 
-  // Главная защита: если юзер всё же открыл Клипы — уводим на паузу.
-  function guard() {
+  async function guard() {
     const settings = AntiDoom.getSettings();
     if (!settings) return;
-    if (settings.blockClips && isClipsPage()) {
-      AntiDoom.redirectToInterstitial({
-        targetUrl: location.href,
-        kind: 'clips',
-        homeUrl: HOME_URL
-      });
-      return;
+
+    if (settings.blockClips && !AntiDoom.isSnoozed() && isClipsPage()) {
+      if (!hasWatchedClips) {
+        // Первый клип по прямой ссылке — разрешаем смотреть.
+        hasWatchedClips = true;
+        lastClipsUrl = location.href;
+      } else if (location.href !== lastClipsUrl) {
+        // Пользователь листает к следующему клипу.
+        const state = await AntiDoom.getState(SITE);
+        if (state.graceActive) {
+          // Льготный период после «Продолжить» — разрешаем.
+          lastClipsUrl = location.href;
+        } else {
+          if (!redirecting) {
+            redirecting = true;
+            AntiDoom.redirectToInterstitial({
+              targetUrl: location.href,
+              kind: 'clips',
+              homeUrl: HOME_URL,
+              site: SITE
+            });
+          }
+          return;
+        }
+      }
+    } else if (!isClipsPage()) {
+      // Ушли с Клипов — следующий заход снова считается «первым».
+      hasWatchedClips = false;
+      lastClipsUrl = null;
     }
+
     hideClipsLinks();
   }
 
   function hideClipsLinks() {
     const settings = AntiDoom.getSettings();
-    if (!settings || !settings.blockClips) return;
+    if (!settings) return;
+    const snoozed = AntiDoom.isSnoozed();
+    const active = settings.blockClips && !snoozed;
 
+    // Ссылки на Клипы в левом меню — скрываем пункт целиком.
     document.querySelectorAll('a[href*="/clips"]').forEach((a) => {
-      // Скрываем весь пункт меню целиком, а не только ссылку.
       const item = a.closest('li, .LeftNav__item, [class*="LeftNav"]');
-      if (item) item.style.display = 'none';
-      else a.style.display = 'none';
+      const el = item || a;
+      el.style.display = active ? 'none' : '';
     });
+
+    // Рекомендации в обычных видео VK.
+    const blockRec = settings.blockRecommendations && !snoozed;
+    document
+      .querySelectorAll('[class*="Recommend"], [class*="recommend"]')
+      .forEach((el) => {
+        el.style.display = blockRec ? 'none' : '';
+      });
   }
 
   // VK — SPA: опрашиваем URL и следим за DOM.
