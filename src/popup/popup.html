@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="header">
+    <img class="logo" src="../../icons/icon48.png" alt="AntiDoomscroll">
+    <div>
+      <h1>AntiDoomscroll</h1>
+      <p>Защита от думскроллинга</p>
+    </div>
+  </header>
+
+  <section class="stats" aria-label="Статистика за сегодня">
+    <div class="stat">
+      <span class="stat-label">YouTube</span>
+      <span class="stat-value" id="stat-youtube">0 мин</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">VK</span>
+      <span class="stat-value" id="stat-vk">0 мин</span>
+    </div>
+    <div class="stat stat-total">
+      <span class="stat-label">Всего сегодня</span>
+      <span class="stat-value" id="stat-total">0 мин</span>
+    </div>
+  </section>
+
+  <section class="settings">
+    <label class="row">
+      <span class="row-text">
+        <span class="row-title">YouTube Shorts</span>
+        <span class="row-desc">Скрывает Shorts в ленте и перехватывает открытие</span>
+      </span>
+      <input type="checkbox" id="set-blockShorts">
+    </label>
+
+    <label class="row">
+      <span class="row-text">
+        <span class="row-title">VK Клипы</span>
+        <span class="row-desc">Блокирует раздел Клипов и скрывает ссылки</span>
+      </span>
+      <input type="checkbox" id="set-blockClips">
+    </label>
+
+    <label class="row">
+      <span class="row-text">
+        <span class="row-title">Главная лента YouTube</span>
+        <span class="row-desc">Скрывает рекомендации на главной странице</span>
+      </span>
+      <input type="checkbox" id="set-blockHomeFeed">
+    </label>
+
+    <label class="row">
+      <span class="row-text">
+        <span class="row-title">Рекомендации в видео</span>
+        <span class="row-desc">Скрывает сайдбар с рекомендациями при просмотре</span>
+      </span>
+      <input type="checkbox" id="set-blockRecommendations">
+    </label>
+
+    <label class="row">
+      <span class="row-text">
+        <span class="row-title">Пауза перед открытием</span>
+        <span class="row-desc">Страница-вдохновение вместо мгновенного редиректа</span>
+      </span>
+      <input type="checkbox" id="set-interstitial">
+    </label>
+
+    <label class="row">
+      <span class="row-text">
+        <span class="row-title">Строгий режим</span>
+        <span class="row-desc">Без кнопки «Продолжить всё равно»</span>
+      </span>
+      <input type="checkbox" id="set-strictMode">
+    </label>
+
+    <div class="row row-slider">
+      <span class="row-text">
+        <span class="row-title">Задержка перед «Продолжить»</span>
+        <span class="row-desc">Сколько секунд ждать на паузе-странице</span>
+      </span>
+      <span class="slider-wrap">
+        <input type="range" id="set-interstitialDelaySec" min="0" max="60" step="1">
+        <span class="slider-value" id="val-interstitialDelaySec">10 с</span>
+      </span>
+    </div>
+
+    <div class="row row-slider">
+      <span class="row-text">
+        <span class="row-title">Дневной лимит</span>
+        <span class="row-desc">Максимум минут на YouTube + VK в день (0 — без лимита)</span>
+      </span>
+      <span class="slider-wrap">
+        <input type="range" id="set-dailyLimitMin" min="0" max="180" step="5">
+        <span class="slider-value" id="val-dailyLimitMin">без лимита</span>
+      </span>
+    </div>
+
+    <div class="row row-slider">
+      <span class="row-text">
+        <span class="row-title">Напоминание о перерыве</span>
+        <span class="row-desc">Каждые N минут непрерывного просмотра (0 — выкл)</span>
+      </span>
+      <span class="slider-wrap">
+        <input type="range" id="set-breakEveryMin" min="0" max="60" step="5">
+        <span class="slider-value" id="val-breakEveryMin">20 мин</span>
+      </span>
+    </div>
+  </section>
+
+  <footer class="footer">Изменения применяются мгновенно 🌿</footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+/* AntiDoomscroll — стили оверлеев внутри YouTube/VK.
+   Все селекторы с префиксом #antidoom-, чтобы не конфликтовать со стилями сайтов. */
+
+#antidoom-root {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+#antidoom-root .antidoom-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 12, 22, 0.74);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  padding: 20px;
+}
+
+#antidoom-root .antidoom-card {
+  background: #141b2d;
+  color: #e8edf7;
+  border-radius: 20px;
+  padding: 36px 40px;
+  max-width: 440px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  animation: antidoom-pop 0.25s ease-out;
+}
+
+@keyframes antidoom-pop {
+  from { transform: scale(0.94); opacity: 0; }
+  to   { transform: scale(1);    opacity: 1; }
+}
+
+#antidoom-root .antidoom-emoji {
+  font-size: 52px;
+  line-height: 1;
+  margin-bottom: 14px;
+}
+
+#antidoom-root h2 {
+  margin: 0 0 10px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+#antidoom-root p {
+  margin: 0 0 22px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: #b9c3d8;
+}
+
+#antidoom-root .antidoom-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+#antidoom-root .antidoom-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e8edf7;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 11px 20px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+#antidoom-root .antidoom-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+#antidoom-root .antidoom-btn:active {
+  transform: scale(0.97);
+}
+
+#antidoom-root .antidoom-btn-primary {
+  background: #0d9488;
+  border-color: #0d9488;
+  color: #ffffff;
+}
+
+#antidoom-root .antidoom-btn-primary:hover {
+  background: #0f766e;
+}
+
+#antidoom-root .antidoom-hint {
+  margin: 18px 0 0;
+  font-size: 12.5px;
+  color: #7d8aa5;
+}
+
+/* Плейсхолдер вместо главной ленты YouTube */
+.antidoom-feed-placeholder {
+  max-width: 520px;
+  margin: 80px auto 0;
+  text-align: center;
+  color: #e8edf7;
+  font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  padding: 0 20px;
+}
+
+.antidoom-feed-placeholder .antidoom-emoji {
+  font-size: 56px;
+  margin-bottom: 16px;
+}
+
+.antidoom-feed-placeholder h2 {
+  margin: 0 0 12px;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.antidoom-feed-placeholder p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #b9c3d8;
+}

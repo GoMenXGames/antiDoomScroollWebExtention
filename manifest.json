@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "AntiDoomscroll — защита от думскроллинга",
+  "short_name": "AntiDoomscroll",
+  "version": "1.0.0",
+  "description": "Блокирует YouTube Shorts и VK Клипы, скрывает бесконечные ленты, ограничивает время в соцсетях и напоминает делать перерывы.",
+  "permissions": ["storage", "tabs", "notifications"],
+  "host_permissions": [
+    "https://www.youtube.com/*",
+    "https://youtube.com/*",
+    "https://vk.com/*",
+    "https://www.vk.com/*"
+  ],
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_title": "AntiDoomscroll",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*", "https://youtube.com/*"],
+      "js": ["src/content/common.js", "src/content/youtube.js"],
+      "css": ["src/content/overlay.css"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://vk.com/*", "https://www.vk.com/*"],
+      "js": ["src/content/common.js", "src/content/vk.js"],
+      "css": ["src/content/overlay.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
